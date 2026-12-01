@@ -1,8 +1,9 @@
 # Referral
 ## Revisi Akun dan Statistik
-- [ ] Tambahkan unggah foto profil pribadi dan ganti password di halaman Akun.
+- [x] Tambahkan unggah foto profil pribadi dan ganti password di halaman Akun.
 - [ ] Tambahkan tab Statistik admin berisi ringkasan kunjungan, halaman populer, dan grafik 30 hari.
 - [ ] Batasi foto dan data kunjungan sesuai pemilik/admin; jangan simpan data identitas pengunjung.
+- [ ] Uji unggah foto dan ganti password; perlu sesi akun uji yang aktif.
 
 ## Pemeriksaan keamanan
 - [ ] Tinjau temuan keamanan dan buktikan celah akun, pembayaran, serta akses data.

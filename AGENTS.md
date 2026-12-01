@@ -21,3 +21,4 @@
 - Payment uploads are staged privately before confirmation; only the explicit confirmation action creates the enrollment and attaches its proof through the existing ownership-validating RPC.
 - Account signup and old-password changes use shared client/server schemas and isolated publishable auth clients; password changes authenticate the supplied credentials without replacing the browser session.
 - Signup metadata populates profile contact fields through the existing auth lifecycle trigger so unconfirmed accounts retain their registration details.
+- Profile photos stay in private storage under owner-scoped paths and are displayed through short-lived signed URLs to avoid public exposure.
