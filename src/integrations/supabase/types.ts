@@ -350,6 +350,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_path: string | null
           created_at: string
           current_level: number | null
           full_name: string | null
@@ -359,6 +360,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar_path?: string | null
           created_at?: string
           current_level?: number | null
           full_name?: string | null
@@ -367,6 +369,7 @@ export type Database = {
           test_notes?: string | null
         }
         Update: {
+          avatar_path?: string | null
           created_at?: string
           current_level?: number | null
           full_name?: string | null
