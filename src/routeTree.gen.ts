@@ -25,8 +25,11 @@ import { Route as AuthenticatedVideoRouteImport } from './routes/_authenticated/
 import { Route as IlmuSlugRouteImport } from './routes/ilmu/$slug'
 import { Route as KelasIndexRouteImport } from './routes/kelas/index'
 import { Route as KelasSlugRouteImport } from './routes/kelas/$slug'
+import { Route as KelasKelasSlugRouteImport } from './routes/kelas/kelas-slug'
 import { Route as AuthenticatedBayarSlugRouteImport } from './routes/_authenticated/bayar.$slug'
+import { Route as ApiPublicConfirmPaidRouteImport } from './routes/api/public/confirm-paid'
 import { Route as ApiPublicIpaymuCallbackRouteImport } from './routes/api/public/ipaymu-callback'
+import { Route as ApiPublicWaDispatchRouteImport } from './routes/api/public/wa-dispatch'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -107,14 +110,29 @@ const KelasSlugRoute = KelasSlugRouteImport.update({
   path: '/kelas/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KelasKelasSlugRoute = KelasKelasSlugRouteImport.update({
+  id: '/kelas/kelas-slug',
+  path: '/kelas/kelas-slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedBayarSlugRoute = AuthenticatedBayarSlugRouteImport.update({
   id: '/bayar/$slug',
   path: '/bayar/$slug',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicConfirmPaidRoute = ApiPublicConfirmPaidRouteImport.update({
+  id: '/api/public/confirm-paid',
+  path: '/api/public/confirm-paid',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicIpaymuCallbackRoute = ApiPublicIpaymuCallbackRouteImport.update({
   id: '/api/public/ipaymu-callback',
   path: '/api/public/ipaymu-callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicWaDispatchRoute = ApiPublicWaDispatchRouteImport.update({
+  id: '/api/public/wa-dispatch',
+  path: '/api/public/wa-dispatch',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -133,9 +151,12 @@ export interface FileRoutesByFullPath {
   '/video': typeof AuthenticatedVideoRoute
   '/ilmu/$slug': typeof IlmuSlugRoute
   '/kelas/$slug': typeof KelasSlugRoute
+  '/kelas/kelas-slug': typeof KelasKelasSlugRoute
   '/kelas/': typeof KelasIndexRoute
   '/bayar/$slug': typeof AuthenticatedBayarSlugRoute
+  '/api/public/confirm-paid': typeof ApiPublicConfirmPaidRoute
   '/api/public/ipaymu-callback': typeof ApiPublicIpaymuCallbackRoute
+  '/api/public/wa-dispatch': typeof ApiPublicWaDispatchRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -152,9 +173,12 @@ export interface FileRoutesByTo {
   '/video': typeof AuthenticatedVideoRoute
   '/ilmu/$slug': typeof IlmuSlugRoute
   '/kelas/$slug': typeof KelasSlugRoute
+  '/kelas/kelas-slug': typeof KelasKelasSlugRoute
   '/kelas': typeof KelasIndexRoute
   '/bayar/$slug': typeof AuthenticatedBayarSlugRoute
+  '/api/public/confirm-paid': typeof ApiPublicConfirmPaidRoute
   '/api/public/ipaymu-callback': typeof ApiPublicIpaymuCallbackRoute
+  '/api/public/wa-dispatch': typeof ApiPublicWaDispatchRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -173,9 +197,12 @@ export interface FileRoutesById {
   '/_authenticated/video': typeof AuthenticatedVideoRoute
   '/ilmu/$slug': typeof IlmuSlugRoute
   '/kelas/$slug': typeof KelasSlugRoute
+  '/kelas/kelas-slug': typeof KelasKelasSlugRoute
   '/kelas/': typeof KelasIndexRoute
   '/_authenticated/bayar/$slug': typeof AuthenticatedBayarSlugRoute
+  '/api/public/confirm-paid': typeof ApiPublicConfirmPaidRoute
   '/api/public/ipaymu-callback': typeof ApiPublicIpaymuCallbackRoute
+  '/api/public/wa-dispatch': typeof ApiPublicWaDispatchRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -194,9 +221,12 @@ export interface FileRouteTypes {
     | '/video'
     | '/ilmu/$slug'
     | '/kelas/$slug'
+    | '/kelas/kelas-slug'
     | '/kelas/'
     | '/bayar/$slug'
+    | '/api/public/confirm-paid'
     | '/api/public/ipaymu-callback'
+    | '/api/public/wa-dispatch'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -213,9 +243,12 @@ export interface FileRouteTypes {
     | '/video'
     | '/ilmu/$slug'
     | '/kelas/$slug'
+    | '/kelas/kelas-slug'
     | '/kelas'
     | '/bayar/$slug'
+    | '/api/public/confirm-paid'
     | '/api/public/ipaymu-callback'
+    | '/api/public/wa-dispatch'
   id:
     | '__root__'
     | '/'
@@ -233,9 +266,12 @@ export interface FileRouteTypes {
     | '/_authenticated/video'
     | '/ilmu/$slug'
     | '/kelas/$slug'
+    | '/kelas/kelas-slug'
     | '/kelas/'
     | '/_authenticated/bayar/$slug'
+    | '/api/public/confirm-paid'
     | '/api/public/ipaymu-callback'
+    | '/api/public/wa-dispatch'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -249,8 +285,11 @@ export interface RootRouteChildren {
   SyaratKetentuanRoute: typeof SyaratKetentuanRoute
   IlmuSlugRoute: typeof IlmuSlugRoute
   KelasSlugRoute: typeof KelasSlugRoute
+  KelasKelasSlugRoute: typeof KelasKelasSlugRoute
   KelasIndexRoute: typeof KelasIndexRoute
+  ApiPublicConfirmPaidRoute: typeof ApiPublicConfirmPaidRoute
   ApiPublicIpaymuCallbackRoute: typeof ApiPublicIpaymuCallbackRoute
+  ApiPublicWaDispatchRoute: typeof ApiPublicWaDispatchRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -367,6 +406,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KelasSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/kelas/kelas-slug': {
+      id: '/kelas/kelas-slug'
+      path: '/kelas/kelas-slug'
+      fullPath: '/kelas/kelas-slug'
+      preLoaderRoute: typeof KelasKelasSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/bayar/$slug': {
       id: '/_authenticated/bayar/$slug'
       path: '/bayar/$slug'
@@ -374,11 +420,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBayarSlugRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/confirm-paid': {
+      id: '/api/public/confirm-paid'
+      path: '/api/public/confirm-paid'
+      fullPath: '/api/public/confirm-paid'
+      preLoaderRoute: typeof ApiPublicConfirmPaidRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/ipaymu-callback': {
       id: '/api/public/ipaymu-callback'
       path: '/api/public/ipaymu-callback'
       fullPath: '/api/public/ipaymu-callback'
       preLoaderRoute: typeof ApiPublicIpaymuCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/wa-dispatch': {
+      id: '/api/public/wa-dispatch'
+      path: '/api/public/wa-dispatch'
+      fullPath: '/api/public/wa-dispatch'
+      preLoaderRoute: typeof ApiPublicWaDispatchRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -416,8 +476,11 @@ const rootRouteChildren: RootRouteChildren = {
   SyaratKetentuanRoute: SyaratKetentuanRoute,
   IlmuSlugRoute: IlmuSlugRoute,
   KelasSlugRoute: KelasSlugRoute,
+  KelasKelasSlugRoute: KelasKelasSlugRoute,
   KelasIndexRoute: KelasIndexRoute,
+  ApiPublicConfirmPaidRoute: ApiPublicConfirmPaidRoute,
   ApiPublicIpaymuCallbackRoute: ApiPublicIpaymuCallbackRoute,
+  ApiPublicWaDispatchRoute: ApiPublicWaDispatchRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

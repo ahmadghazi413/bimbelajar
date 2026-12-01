@@ -7,7 +7,7 @@ import { rupiah } from "@/lib/format";
 import { getPackagePrice, packageCounts, packageLabel, startingPrice, unitWeeks } from "@/lib/package-prices";
 import { classDetailQuery } from "@/lib/queries";
 
-export const Route = createFileRoute("/kelas/$slug")({
+export const Route = createFileRoute("/kelas/kelas-slug")({
   loader: async ({ context, params }) => {
     const c = await context.queryClient.ensureQueryData(classDetailQuery(params.slug));
     if (!c) throw notFound();
