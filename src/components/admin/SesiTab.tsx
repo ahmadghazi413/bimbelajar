@@ -15,13 +15,34 @@ import { tanggal } from "@/lib/format";
 import { classHasTeacher } from "@/lib/schedule";
 import { sb, field, safeFileName, useClasses, useSubjects } from "./shared";
 
+/** Format jadwal sesi menjadi teks bahasa Indonesia yang rapi. */
+export function formatJadwal(val?: string | null): string {
+  if (!val) return "";
+  const d = new Date(val);
+  if (!isNaN(d.getTime())) {
+    return (
+      d.toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }) +
+      " · " +
+      d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) +
+      " WIB"
+    );
+  }
+  return val;
+}
+
 /** Pesan pengingat sesi untuk dibagikan manual lewat WhatsApp. */
 function shareText(className: string, s: { number: number; title: string; scheduled_at?: string | null; zoom_link?: string | null }) {
+  const jadwal = formatJadwal(s.scheduled_at);
   return (
     `*Pengingat Sesi Belajar — PadatIlmu*\n\n` +
     (className ? `Kelas *${className}*\n` : "") +
     `Sesi ${s.number}: ${s.title}\n` +
-    (s.scheduled_at ? `Jadwal: ${s.scheduled_at}\n` : "") +
+    (jadwal ? `Jadwal: ${jadwal}\n` : "") +
     (s.zoom_link ? `\nLink Zoom:\n${s.zoom_link}\n` : "") +
     `\nMohon bersiap tepat waktu. Jazakumullahu khairan.`
   );
@@ -70,21 +91,76 @@ export function SesiTab({ allowedClassIds, teacherId, allowAll }: { allowedClass
     if (!s) {
       const list = sessions.data ?? [];
       const last = list[list.length - 1];
-      return setEdit({ class_id: classId, level: last?.level ?? 1, number: (last?.number ?? 0) + 1, title: "", description: "", scheduled_at: "", is_published: true, zoom_link: "", material_path: "", material_name: "", video_url: "" });
+      return setEdit({
+        class_id: classId,
+        level: last?.level ?? 1,
+        number: (last?.number ?? 0) + 1,
+        title: "",
+        description: "",
+        scheduled_at: "",
+        schedule_date: "",
+        schedule_time: "19:30",
+        is_published: true,
+        zoom_link: "",
+        material_path: "",
+        material_name: "",
+        video_url: "",
+      });
     }
     const [priv, rec] = await Promise.all([
       sb.from("session_private").select("*").eq("session_id", s.id).maybeSingle(),
       sb.from("session_recordings").select("*").eq("session_id", s.id).maybeSingle(),
     ]);
-    setEdit({ ...s, zoom_link: priv.data?.zoom_link ?? "", material_path: priv.data?.material_path ?? "", material_name: priv.data?.material_name ?? "", video_url: rec.data?.video_url ?? "" });
+
+    let scheduleDate = "";
+    let scheduleTime = "19:30";
+    if (s.scheduled_at) {
+      const d = new Date(s.scheduled_at);
+      if (!isNaN(d.getTime())) {
+        scheduleDate = s.scheduled_at.slice(0, 10);
+        scheduleTime = s.scheduled_at.slice(11, 16) || "19:30";
+      } else {
+        const timeMatch = s.scheduled_at.match(/(\d{1,2})[:.](\d{2})/);
+        if (timeMatch) {
+          scheduleTime = `${timeMatch[1].padStart(2, "0")}:${timeMatch[2]}`;
+        }
+      }
+    }
+
+    setEdit({
+      ...s,
+      schedule_date: scheduleDate,
+      schedule_time: scheduleTime,
+      zoom_link: priv.data?.zoom_link ?? "",
+      material_path: priv.data?.material_path ?? "",
+      material_name: priv.data?.material_name ?? "",
+      video_url: rec.data?.video_url ?? "",
+    });
   }
 
   const set = (k: string, v: any) => setEdit((e: any) => ({ ...e, [k]: v }));
 
   async function save() {
     if (!edit?.title?.trim()) return toast.error("Judul sesi wajib diisi.");
-    const base = { class_id: edit.class_id, level: Number(edit.level || 1), number: Number(edit.number || 1), title: edit.title.trim(), description: edit.description ?? "", scheduled_at: edit.scheduled_at ?? "", is_published: edit.is_published ?? true };
-    const res = edit.id ? await sb.from("class_sessions").update(base).eq("id", edit.id).select("id").single() : await sb.from("class_sessions").insert(base).select("id").single();
+
+    const scheduledAt = edit.schedule_date
+      ? `${edit.schedule_date}T${edit.schedule_time || "19:30"}:00`
+      : (edit.scheduled_at || "");
+
+    const base = {
+      class_id: edit.class_id,
+      level: Number(edit.level || 1),
+      number: Number(edit.number || 1),
+      title: edit.title.trim(),
+      description: edit.description ?? "",
+      scheduled_at: scheduledAt,
+      is_published: edit.is_published ?? true,
+    };
+
+    const res = edit.id
+      ? await sb.from("class_sessions").update(base).eq("id", edit.id).select("id").single()
+      : await sb.from("class_sessions").insert(base).select("id").single();
+
     if (res.error) return toast.error(res.error.message.includes("duplicate") ? "Nomor sesi itu sudah dipakai di level ini." : res.error.message);
     const id = res.data.id;
     const priv = await sb.from("session_private").upsert({ session_id: id, class_id: edit.class_id, zoom_link: edit.zoom_link ?? "", material_path: edit.material_path ?? "", material_name: edit.material_name ?? "" }, { onConflict: "session_id" });
@@ -140,7 +216,7 @@ export function SesiTab({ allowedClassIds, teacherId, allowAll }: { allowedClass
         <div key={s.id} className="flex items-center justify-between gap-3 rounded-2xl border bg-card p-4">
           <div className="min-w-0">
             <p className="font-semibold">Sesi {s.number}: {s.title}</p>
-            <p className="text-sm text-muted-foreground">{s.scheduled_at || "Jadwal belum diisi"} · {s.is_published ? "Terbit" : "Draf (tersembunyi)"}</p>
+            <p className="text-sm text-muted-foreground">{formatJadwal(s.scheduled_at) || "Jadwal belum diisi"} · {s.is_published ? "Terbit" : "Draf (tersembunyi)"}</p>
           </div>
           <div className="flex shrink-0 gap-2">
             <Button variant="outline" size="icon" aria-label="Bagikan ke WhatsApp" title="Bagikan ke WhatsApp" onClick={() => void shareSession(s)}><Share2 className="h-4 w-4" /></Button>
@@ -158,12 +234,56 @@ export function SesiTab({ allowedClassIds, teacherId, allowAll }: { allowedClass
             <DialogHeader><DialogTitle>{edit.id ? "Ubah sesi" : "Tambah sesi"}</DialogTitle></DialogHeader>
             <div className="space-y-3">
               <div className="space-y-1">
-  <Label>Nomor sesi</Label>
-  <Input type="number" min={1} value={edit.number} onChange={(e) => set("number", Number(e.target.value))} placeholder="Misal: 1" />
-</div>
+                <Label>Nomor sesi</Label>
+                <Input type="number" min={1} value={edit.number} onChange={(e) => set("number", Number(e.target.value))} placeholder="Misal: 1" />
+              </div>
               <div className="space-y-1"><Label>Judul</Label><Input value={edit.title} onChange={(e) => set("title", e.target.value)} /></div>
               <div className="space-y-1"><Label>Deskripsi</Label><Textarea value={edit.description ?? ""} onChange={(e) => set("description", e.target.value)} /></div>
-              <div className="space-y-1"><Label>Jadwal sesi</Label><Input value={edit.scheduled_at ?? ""} onChange={(e) => set("scheduled_at", e.target.value)} placeholder="Jumat, 14 Nov 2026 · 19.30 WIB" /></div>
+
+              {/* Pemilih Jadwal dengan Kalender dan Jam */}
+              <div className="space-y-1">
+                <Label>Jadwal Sesi</Label>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div>
+                    <Label className="text-xs text-muted-foreground">Pilih Tanggal</Label>
+                    <Input
+                      type="date"
+                      value={edit.schedule_date ?? ""}
+                      onChange={(e) => {
+                        const newDate = e.target.value;
+                        const newTime = edit.schedule_time || "19:30";
+                        setEdit((prev: any) => ({
+                          ...prev,
+                          schedule_date: newDate,
+                          scheduled_at: newDate ? `${newDate}T${newTime}:00` : "",
+                        }));
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-xs text-muted-foreground">Pukul (WIB)</Label>
+                    <Input
+                      type="time"
+                      value={edit.schedule_time ?? "19:30"}
+                      onChange={(e) => {
+                        const newTime = e.target.value;
+                        const curDate = edit.schedule_date;
+                        setEdit((prev: any) => ({
+                          ...prev,
+                          schedule_time: newTime,
+                          scheduled_at: curDate ? `${curDate}T${newTime}:00` : "",
+                        }));
+                      }}
+                    />
+                  </div>
+                </div>
+                {edit.scheduled_at && (
+                  <p className="mt-1 text-xs font-medium text-primary">
+                    Pratinjau: {formatJadwal(edit.scheduled_at)}
+                  </p>
+                )}
+              </div>
+
               <div className="space-y-1"><Label>Link Zoom sesi ini</Label><Input value={edit.zoom_link ?? ""} onChange={(e) => set("zoom_link", e.target.value)} />
                 <div className="flex flex-wrap gap-2 pt-1">
                   <Button type="button" variant="success" size="sm" onClick={() => { const cls = classes.find((c) => c.id === (edit.class_id ?? classId)); openWa(shareText(cls ? classLevelName(cls) : "", edit)); }}><MessageCircle className="h-4 w-4" /> Bagikan ke WhatsApp</Button>
