@@ -1,7 +1,7 @@
 # Referral
 ## Revisi Akun dan Statistik
 - [x] Tambahkan unggah foto profil pribadi dan ganti password di halaman Akun.
-- [ ] Tambahkan tab Statistik admin berisi ringkasan kunjungan, halaman populer, dan grafik 30 hari.
+- [ ] Tambahkan tab Statistik khusus PadatIlmu di Panel Admin: ringkasan kunjungan, halaman populer, dan grafik 30 hari; pencatatan mulai setelah fitur dipasang.
 - [ ] Batasi foto dan data kunjungan sesuai pemilik/admin; jangan simpan data identitas pengunjung.
 - [ ] Uji unggah foto dan ganti password; perlu sesi akun uji yang aktif.
 

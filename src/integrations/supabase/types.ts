@@ -348,6 +348,34 @@ export type Database = {
           },
         ]
       }
+      page_views: {
+        Row: {
+          created_at: string
+          device_type: string
+          id: string
+          page_path: string
+          referrer_host: string | null
+          visitor_session_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          device_type?: string
+          id?: string
+          page_path: string
+          referrer_host?: string | null
+          visitor_session_id: string
+        }
+        Update: {
+          created_at?: string
+          device_type?: string
+          id?: string
+          page_path?: string
+          referrer_host?: string | null
+          visitor_session_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_path: string | null

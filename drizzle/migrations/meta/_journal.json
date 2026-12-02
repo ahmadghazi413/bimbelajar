@@ -120,6 +120,13 @@
       "when": 1796127783557,
       "tag": "0016_profile_avatar_storage_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796183566147,
+      "tag": "0017_admin_page_view_analytics",
+      "breakpoints": true
     }
   ]
 }
