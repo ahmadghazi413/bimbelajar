@@ -328,7 +328,16 @@ function IndexPage() {
                           </span>
                         </div>
                         <span className="text-xs text-muted-foreground font-medium shrink-0 ml-2">
-                          {s.scheduled_at ? new Date(s.scheduled_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + " WIB" : "Tersedia"}
+                          {(() => {
+  if (!s.scheduled_at) return "Tersedia";
+  const d = new Date(s.scheduled_at);
+  if (!isNaN(d.getTime())) {
+    return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + " WIB";
+  }
+  const match = s.scheduled_at.match(/\b\d{1,2}[:.]\d{2}\b/);
+  return match ? `${match[0].replace(":", ".")} WIB` : "Tersedia";
+})()}
+
                         </span>
                       </div>
                     ))
