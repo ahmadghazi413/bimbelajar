@@ -31,7 +31,10 @@ export function slotsOf(c: any): ScheduleSlot[] {
   if (Array.isArray(raw)) {
     const ok = raw
       .filter((x) => x && isDay(x.day) && typeof x.start === "string" && typeof x.end === "string")
-      .map((x) => ({ day: x.day as Day, start: x.start as string, end: x.end as string, teacherId: typeof x.teacherId === "string" && x.teacherId ? x.teacherId : undefined }));
+      .map((x) => {
+        const slot = { day: x.day as Day, start: x.start as string, end: x.end as string };
+        return typeof x.teacherId === "string" && x.teacherId ? { ...slot, teacherId: x.teacherId } : slot;
+      });
     if (ok.length) return ok;
   }
   return parseSchedule(c?.schedule).map((s) => ({ ...s, teacherId: c?.teacher_id || undefined }));
@@ -58,6 +61,6 @@ export function classHasTeacher(c: any, teacherId: string): boolean {
 /** Kolom yang perlu diperbarui saat seorang pengajar dihapus dari sebuah kelas; null bila kelas tidak terkait. */
 export function removeTeacherUpdate(c: any, teacherId: string): Record<string, any> | null {
   if (!classHasTeacher(c, teacherId)) return null;
-  const slots = slotsOf(c).map((s) => (s.teacherId === teacherId ? { ...s, teacherId: undefined } : s));
+  const slots = slotsOf(c).map((s) => s.teacherId === teacherId ? { day: s.day, start: s.start, end: s.end } : s);
   return { schedule_slots: slotsForSave(slots), teacher_id: slots.find((s) => s.teacherId)?.teacherId ?? null };
 }

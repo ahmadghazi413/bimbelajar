@@ -22,3 +22,4 @@
 - Account signup and old-password changes use shared client/server schemas and isolated publishable auth clients; password changes authenticate the supplied credentials without replacing the browser session.
 - Signup metadata populates profile contact fields through the existing auth lifecycle trigger so unconfirmed accounts retain their registration details.
 - Profile photos stay in private storage under owner-scoped paths and are displayed through short-lived signed URLs to avoid public exposure.
+- Anonymous page-view events use a dedicated table with visitor-only insert access and admin-only reads; exclude private routes and identifying data to protect visitors.

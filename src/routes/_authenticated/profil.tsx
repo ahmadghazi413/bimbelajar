@@ -17,7 +17,7 @@ import { newPasswordSchema, PASSWORD_HINT, passwordChangeSchema } from "@/lib/ac
 import { isProfilePhotoAllowed, PROFILE_PHOTO_MIME_TYPES } from "@/lib/profile-avatar";
 
 export const Route = createFileRoute("/_authenticated/profil")({
-  head: () => ({ meta: [{ title: "Profil — Bimbelajar" }, { name: "description", content: "Profil, kode ajak teman dan saldo bonus Bimbelajar." }, { property: "og:title", content: "Profil — Bimbelajar" }, { property: "og:description", content: "Profil, kode ajak teman dan saldo bonus Bimbelajar." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Profil akun — PadatIlmu" }, { name: "description", content: "Kelola profil, foto, password, kode ajak teman, dan saldo bonus PadatIlmu." }, { property: "og:title", content: "Profil akun — PadatIlmu" }, { property: "og:description", content: "Kelola profil, foto, password, kode ajak teman, dan saldo bonus PadatIlmu." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Profil,
 });
 

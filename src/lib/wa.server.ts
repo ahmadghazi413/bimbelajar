@@ -84,7 +84,7 @@ async function enqueueReminders(now: Date) {
   if (!due.length) return 0;
   // dedupe_key unik: cron yang jalan berulang tidak membuat pengingat ganda.
   await db().from("wa_outbox").upsert(
-    due.map((d) => ({ kind: "class_reminder", dedupe_key: d.key, ref_id: d.classId, payload: { date: d.date, start: d.start } })),
+    due.map((d) => ({ kind: "class_reminder", dedupe_key: d.key, ref_id: d.class_id, payload: { date: d.date, start: d.start } })),
     { onConflict: "dedupe_key", ignoreDuplicates: true },
   );
   return due.length;

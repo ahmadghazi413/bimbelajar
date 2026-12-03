@@ -126,11 +126,15 @@ export function parseScheduleSlots(schedule: string): Array<{ dayIdx: number; st
   for (const part of parts) {
     const match = part.trim().match(/^([A-Za-z'’]+)\s+(\d{1,2})[:.](\d{2})/);
     if (!match) continue;
-    const dayName = match[1].toLowerCase();
+    const dayPart = match[1];
+    const hourPart = match[2];
+    const minutePart = match[3];
+    if (!dayPart || !hourPart || !minutePart) continue;
+    const dayName = dayPart.toLowerCase();
     const dayIdx = DAY_MAP[dayName];
     if (dayIdx === undefined) continue;
-    const h = parseInt(match[2], 10);
-    const m = parseInt(match[3], 10);
+    const h = parseInt(hourPart, 10);
+    const m = parseInt(minutePart, 10);
     const startMinutes = h * 60 + m;
     const startStr = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     results.push({ dayIdx, startMinutes, startStr });
@@ -166,9 +170,12 @@ export function dueReminders(
 }
 
 export function reminderExpired(date: string, start: string, now: Date): boolean {
-  const [h, m] = start.split(":").map(Number);
+  const [hourPart, minutePart] = start.split(":");
+  if (!hourPart || !minutePart) return true;
+  const h = Number(hourPart);
+  const m = Number(minutePart);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return true;
   const startWibMs = new Date(`${date}T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00+07:00`).getTime();
   const diffMinutes = (now.getTime() - startWibMs) / (60 * 1000);
   return diffMinutes > 10;
 }
-wa

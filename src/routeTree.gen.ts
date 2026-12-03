@@ -25,7 +25,6 @@ import { Route as AuthenticatedVideoRouteImport } from './routes/_authenticated/
 import { Route as IlmuSlugRouteImport } from './routes/ilmu/$slug'
 import { Route as KelasIndexRouteImport } from './routes/kelas/index'
 import { Route as KelasSlugRouteImport } from './routes/kelas/$slug'
-import { Route as KelasKelasSlugRouteImport } from './routes/kelas/kelas-slug'
 import { Route as AuthenticatedBayarSlugRouteImport } from './routes/_authenticated/bayar.$slug'
 import { Route as ApiPublicConfirmPaidRouteImport } from './routes/api/public/confirm-paid'
 import { Route as ApiPublicIpaymuCallbackRouteImport } from './routes/api/public/ipaymu-callback'
@@ -110,11 +109,6 @@ const KelasSlugRoute = KelasSlugRouteImport.update({
   path: '/kelas/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const KelasKelasSlugRoute = KelasKelasSlugRouteImport.update({
-  id: '/kelas/kelas-slug',
-  path: '/kelas/kelas-slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthenticatedBayarSlugRoute = AuthenticatedBayarSlugRouteImport.update({
   id: '/bayar/$slug',
   path: '/bayar/$slug',
@@ -151,7 +145,6 @@ export interface FileRoutesByFullPath {
   '/video': typeof AuthenticatedVideoRoute
   '/ilmu/$slug': typeof IlmuSlugRoute
   '/kelas/$slug': typeof KelasSlugRoute
-  '/kelas/kelas-slug': typeof KelasKelasSlugRoute
   '/kelas/': typeof KelasIndexRoute
   '/bayar/$slug': typeof AuthenticatedBayarSlugRoute
   '/api/public/confirm-paid': typeof ApiPublicConfirmPaidRoute
@@ -173,7 +166,6 @@ export interface FileRoutesByTo {
   '/video': typeof AuthenticatedVideoRoute
   '/ilmu/$slug': typeof IlmuSlugRoute
   '/kelas/$slug': typeof KelasSlugRoute
-  '/kelas/kelas-slug': typeof KelasKelasSlugRoute
   '/kelas': typeof KelasIndexRoute
   '/bayar/$slug': typeof AuthenticatedBayarSlugRoute
   '/api/public/confirm-paid': typeof ApiPublicConfirmPaidRoute
@@ -197,7 +189,6 @@ export interface FileRoutesById {
   '/_authenticated/video': typeof AuthenticatedVideoRoute
   '/ilmu/$slug': typeof IlmuSlugRoute
   '/kelas/$slug': typeof KelasSlugRoute
-  '/kelas/kelas-slug': typeof KelasKelasSlugRoute
   '/kelas/': typeof KelasIndexRoute
   '/_authenticated/bayar/$slug': typeof AuthenticatedBayarSlugRoute
   '/api/public/confirm-paid': typeof ApiPublicConfirmPaidRoute
@@ -221,7 +212,6 @@ export interface FileRouteTypes {
     | '/video'
     | '/ilmu/$slug'
     | '/kelas/$slug'
-    | '/kelas/kelas-slug'
     | '/kelas/'
     | '/bayar/$slug'
     | '/api/public/confirm-paid'
@@ -243,7 +233,6 @@ export interface FileRouteTypes {
     | '/video'
     | '/ilmu/$slug'
     | '/kelas/$slug'
-    | '/kelas/kelas-slug'
     | '/kelas'
     | '/bayar/$slug'
     | '/api/public/confirm-paid'
@@ -266,7 +255,6 @@ export interface FileRouteTypes {
     | '/_authenticated/video'
     | '/ilmu/$slug'
     | '/kelas/$slug'
-    | '/kelas/kelas-slug'
     | '/kelas/'
     | '/_authenticated/bayar/$slug'
     | '/api/public/confirm-paid'
@@ -285,7 +273,6 @@ export interface RootRouteChildren {
   SyaratKetentuanRoute: typeof SyaratKetentuanRoute
   IlmuSlugRoute: typeof IlmuSlugRoute
   KelasSlugRoute: typeof KelasSlugRoute
-  KelasKelasSlugRoute: typeof KelasKelasSlugRoute
   KelasIndexRoute: typeof KelasIndexRoute
   ApiPublicConfirmPaidRoute: typeof ApiPublicConfirmPaidRoute
   ApiPublicIpaymuCallbackRoute: typeof ApiPublicIpaymuCallbackRoute
@@ -406,13 +393,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KelasSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/kelas/kelas-slug': {
-      id: '/kelas/kelas-slug'
-      path: '/kelas/kelas-slug'
-      fullPath: '/kelas/kelas-slug'
-      preLoaderRoute: typeof KelasKelasSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authenticated/bayar/$slug': {
       id: '/_authenticated/bayar/$slug'
       path: '/bayar/$slug'
@@ -476,7 +456,6 @@ const rootRouteChildren: RootRouteChildren = {
   SyaratKetentuanRoute: SyaratKetentuanRoute,
   IlmuSlugRoute: IlmuSlugRoute,
   KelasSlugRoute: KelasSlugRoute,
-  KelasKelasSlugRoute: KelasKelasSlugRoute,
   KelasIndexRoute: KelasIndexRoute,
   ApiPublicConfirmPaidRoute: ApiPublicConfirmPaidRoute,
   ApiPublicIpaymuCallbackRoute: ApiPublicIpaymuCallbackRoute,

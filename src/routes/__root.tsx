@@ -7,8 +7,9 @@ import {
   HeadContent,
   Scripts,
   type ErrorComponentProps,
+  useRouterState,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -19,6 +20,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 
 import { Toaster } from "@/components/ui/sonner";
 import { isRecoveryUrl } from "@/lib/auth-navigation";
+import { isTrackablePagePath } from "@/lib/page-analytics";
 
 function NotFoundComponent() {
   return (
@@ -126,6 +128,42 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const lastTrackedPath = useRef<string | null>(null);
+
+  useEffect(() => {
+    const hostname = window.location.hostname.toLowerCase();
+    if (hostname.includes("preview") || hostname === "localhost" || hostname === "127.0.0.1") return;
+    if (!isTrackablePagePath(pathname) || lastTrackedPath.current === pathname) return;
+    lastTrackedPath.current = pathname;
+
+    let visitorSessionId: string;
+    try {
+      const savedId = window.sessionStorage.getItem("padatilmu-visit-session");
+      visitorSessionId = savedId ?? window.crypto.randomUUID();
+      if (!savedId) window.sessionStorage.setItem("padatilmu-visit-session", visitorSessionId);
+    } catch {
+      return;
+    }
+
+    let referrerHost: string | null = null;
+    try {
+      referrerHost = document.referrer ? new URL(document.referrer).hostname.slice(0, 255) || null : null;
+    } catch {
+      referrerHost = null;
+    }
+    const userAgent = navigator.userAgent.toLowerCase();
+    const deviceType = /ipad|tablet/.test(userAgent) || (/android/.test(userAgent) && !/mobile/.test(userAgent))
+      ? "tablet"
+      : /mobile|iphone|ipod|android/.test(userAgent)
+        ? "mobile"
+        : "desktop";
+
+    void supabase
+      .from("page_views")
+      .insert({ visitor_session_id: visitorSessionId, page_path: pathname, referrer_host: referrerHost, device_type: deviceType })
+      .then(() => undefined, () => undefined);
+  }, [pathname]);
 
   useEffect(() => {
     const recovery = () => {

@@ -18,17 +18,18 @@ export const Route = createFileRoute("/kelas/$slug")({
     if (!c) throw notFound();
 
     // Muat rombel lain dalam subject, level, dan gender yang sama
-    let siblingQuery = supabase
-      .from("classes")
-      .select("*")
-      .eq("subject_id", c.subject_id)
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true })
-      .order("name", { ascending: true });
-
-    if (c.level_number) siblingQuery = siblingQuery.eq("level_number", c.level_number);
     const targetGender = c.target_gender || "all";
-siblingQuery = siblingQuery.eq("target_gender", targetGender);
+    const siblingQuery = c.subject_id
+      ? supabase
+          .from("classes")
+          .select("*")
+          .eq("subject_id", c.subject_id)
+          .eq("is_active", true)
+          .eq("level_number", c.level_number)
+          .eq("target_gender", targetGender)
+          .order("sort_order", { ascending: true })
+          .order("name", { ascending: true })
+      : Promise.resolve({ data: null, error: null });
 
     const [{ data: siblings }, { data: counts }, settings, { data: subject }] = await Promise.all([
       siblingQuery,
@@ -86,7 +87,8 @@ function ClassDetailPage() {
   const regularPrice = start?.normal ?? 0;
   const hasPromo = !!start?.hasPromo;
   const finalPrice = start?.final ?? 0;
-  const allowedKinds: ("monthly" | "session")[] = (activeClass.allowed_packages?.length ? activeClass.allowed_packages : ["monthly"]);
+  const configuredKinds = (activeClass.allowed_packages ?? []).filter((kind: string): kind is "monthly" | "session" => kind === "monthly" || kind === "session");
+  const allowedKinds: ("monthly" | "session")[] = configuredKinds.length ? configuredKinds : ["monthly"];
   const priceRows = allowedKinds.flatMap((kind) => {
     const counts = packageCounts(activeClass, kind);
     return (counts.length ? counts : [1]).map((count) => ({
@@ -111,14 +113,17 @@ function ClassDetailPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:py-10">
-      <Link
-        to={subject?.slug ? "/ilmu/$slug" : "/kelas"}
-        params={subject?.slug ? { slug: subject.slug } : undefined}
-        className="inline-flex items-center gap-2 text-sm font-medium text-primary transition-colors hover:text-primary/75"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Kembali ke katalog{subject?.name ? ` ${subject.name}` : ""}
-      </Link>
+      {subject?.slug ? (
+        <Link to="/ilmu/$slug" params={{ slug: subject.slug }} className="inline-flex items-center gap-2 text-sm font-medium text-primary transition-colors hover:text-primary/75">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Kembali ke katalog{subject.name ? ` ${subject.name}` : ""}
+        </Link>
+      ) : (
+        <Link to="/kelas" className="inline-flex items-center gap-2 text-sm font-medium text-primary transition-colors hover:text-primary/75">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Kembali ke katalog kelas
+        </Link>
+      )}
 
       <div className="mt-5 flex flex-wrap gap-2">
         <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{categoryLabel(activeClass)}</span>

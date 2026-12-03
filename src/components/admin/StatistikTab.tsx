@@ -4,12 +4,12 @@ import { BarChart3, Eye, RefreshCw, UsersRound } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { buildPageViewStats, pageAnalyticsStartAt, PAGE_ANALYTICS_WINDOW_DAYS, type PageViewRecord } from "@/lib/page-analytics";
+import { buildPageViewStats, pageAnalyticsStartAt, type PageViewRecord } from "@/lib/page-analytics";
 
 const numberFormat = new Intl.NumberFormat("id-ID");
 
 export function StatistikTab() {
-  const startAt = pageAnalyticsStartAt();
+  const startAt = useMemo(() => pageAnalyticsStartAt(), []);
   const { data: rows = [], isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ["admin-page-views", startAt],
     queryFn: async () => {

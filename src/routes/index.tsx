@@ -50,10 +50,11 @@ function IndexPage() {
     queryKey: ["home-user-data", userId],
     enabled: !!userId,
     queryFn: async () => {
+      if (!userId) return { enr: [], priv: [], prof: null };
       const { data: enr } = await supabase
         .from("enrollments")
         .select("*, classes(*, class_sessions(*))")
-        .eq("user_id", userId!)
+        .eq("user_id", userId)
         .neq("status", "rejected")
         .order("created_at", { ascending: false });
 
@@ -61,7 +62,7 @@ function IndexPage() {
       const { data: prof } = await supabase
         .from("profiles")
         .select("full_name")
-        .eq("id", userId!)
+        .eq("id", userId)
         .maybeSingle();
 
       return { enr: enr ?? [], priv: priv ?? [], prof };
@@ -210,7 +211,7 @@ function IndexPage() {
 
           {/* SISI KANAN: KARTU KELAS SAYA / PRATINJAU */}
           <div className="relative rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-emerald-100/60 via-amber-50/50 to-emerald-50/40 dark:from-emerald-950/20 dark:via-card dark:to-card border border-primary/20 shadow-lg">
-            {myClasses.length > 0 && currentClass ? (
+            {currentEnrollment && currentClass ? (
               <div className="bg-card rounded-2xl p-6 border shadow-md space-y-4 touch-pan-y" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
                 {/* Header Kartu + Kontrol Geser / Sliding Kanan Kiri */}
                 <div className="flex items-center justify-between gap-2">

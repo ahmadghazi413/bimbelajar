@@ -232,12 +232,12 @@ export function KelasTab() {
         if (changed("name")) {
           const { label } = splitRombelName(r.name);
           const letter = label || (rombelsList.length > 1 ? String.fromCharCode(65 + i) : "");
-          update.name = letter ? `${now.name.trim()} Kelas ${letter}` : now.name.trim();
+          update["name"] = letter ? `${now.name.trim()} Kelas ${letter}` : now.name.trim();
         }
         for (const k of ["subject_id", "tagline", "description", "goals", "advantages", "price_prefix", "target_gender"] as const) if (changed(k)) update[k] = now[k];
         if (changed("level")) {
           const [n, l] = now.level.split("|");
-          update.level_number = Number(n); update.level_label = l; update.levels_label = l;
+          update["level_number"] = Number(n); update["level_label"] = l; update["levels_label"] = l;
         }
         if (pricing) Object.assign(update, pricing);
         if (Object.keys(update).length === 0) continue;

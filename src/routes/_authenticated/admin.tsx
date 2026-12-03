@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { BookOpen, CalendarDays, ChevronDown, GraduationCap, Gift, Megaphone, Settings, Ticket, UserCheck, Users } from "lucide-react";
+import { BarChart3, BookOpen, CalendarDays, ChevronDown, GraduationCap, Gift, Megaphone, Settings, Ticket, UserCheck, Users } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
 import { settingsQuery } from "@/lib/queries";
@@ -14,12 +14,24 @@ import { VoucherTab } from "@/components/admin/VoucherTab";
 import { PengajarTab } from "@/components/admin/PengajarTab";
 import { PengumumanTab } from "@/components/admin/PengumumanTab";
 import { PengaturanTab } from "@/components/admin/PengaturanTab";
+import { StatistikTab } from "@/components/admin/StatistikTab";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  head: () => ({
+    meta: [
+      { title: "Panel Admin — PadatIlmu" },
+      { name: "description", content: "Kelola kelas, murid, pengajar, dan statistik kunjungan PadatIlmu." },
+      { property: "og:title", content: "Panel Admin — PadatIlmu" },
+      { property: "og:description", content: "Kelola kelas, murid, pengajar, dan statistik kunjungan PadatIlmu." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: AdminPage,
 });
 
 const ADMIN_TABS = [
+  { v: "statistik", l: "Statistik", icon: BarChart3 },
   { v: "peserta", l: "Peserta", icon: Users },
   { v: "kelas", l: "Kelas", icon: BookOpen },
   { v: "ilmu", l: "Ilmu", icon: GraduationCap },
@@ -52,7 +64,7 @@ function AdminPage() {
     return (
       <div className="mx-auto max-w-3xl px-4 py-6">
         <h1 className="mb-4 text-2xl font-bold">Panel Guru</h1>
-        <SesiTab teacherId={teacher.id} allowAll={teacher.allClasses} />
+        <SesiTab teacherId={teacher.id} allowAll={teacher.allClasses ?? false} />
       </div>
     );
   }
@@ -104,6 +116,7 @@ function AdminPage() {
         <nav className="hidden w-52 shrink-0 space-y-1 rounded-2xl border bg-card p-2 md:sticky md:top-4 md:block">{menuItems}</nav>
 
         <div className="min-w-0 flex-1">
+          {tab === "statistik" && <StatistikTab />}
           {tab === "peserta" && <PesertaTab />}
           {tab === "kelas" && <KelasTab />}
           {tab === "ilmu" && <IlmuTab />}
