@@ -127,6 +127,20 @@
       "when": 1796183566147,
       "tag": "0017_admin_page_view_analytics",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796351320870,
+      "tag": "0018_tighten_selected_access_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796351418298,
+      "tag": "0019_remove_direct_qris_read_access",
+      "breakpoints": true
     }
   ]
 }

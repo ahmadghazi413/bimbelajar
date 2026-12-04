@@ -6,9 +6,10 @@
 - [ ] Uji unggah foto dan ganti password; perlu sesi akun uji yang aktif.
 
 ## Pemeriksaan keamanan
-- [ ] Tinjau temuan keamanan dan buktikan celah akun, pembayaran, serta akses data.
-- [ ] Perbaiki celah yang terkonfirmasi dan uji perlindungannya.
-- [ ] Periksa ulang hasil keamanan dan laporkan batas pengujian.
+- [x] Tinjau empat temuan keamanan yang dipilih dan aturan terkait.
+- [x] Perbaiki keempat temuan; akses QRIS tetap tersedia hanya bagi pengguna masuk.
+- [x] Jalankan ulang pemindaian; keempat temuan pilihan tidak lagi terdeteksi.
+- [ ] Tinjau dua temuan lain; tidak disentuh karena berada di luar permintaan ini.
 ## Akun email dan password
 - [x] Hapus masuk Google; daftar dengan nama lengkap, email, password, dan nomor WhatsApp.
 - [x] Password baru 8–64 karakter dengan huruf dan angka.

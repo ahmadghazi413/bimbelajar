@@ -1,0 +1,1 @@
+DROP POLICY "authenticated read qris" ON storage.objects;

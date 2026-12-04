@@ -16,7 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { discountQuote, referralBalanceQuery } from "@/lib/referral";
 import { canConfirmPayment, validateProof } from "@/lib/payment-proofs";
 import { PaymentProof } from "@/components/PaymentProof";
-import { createIpaymuPayment } from "@/lib/ipaymu.functions";
+import { createIpaymuPayment, getQrisImageUrl } from "@/lib/ipaymu.functions";
 import { parseBankAccounts, type BankAccount } from "@/lib/bank-accounts";
 import { categoryLabel, scheduleLines } from "@/lib/class-category";
 
@@ -34,10 +34,8 @@ export const Route = createFileRoute("/_authenticated/bayar/$slug")({
   component: Bayar,
 });
 
-async function qrisUrl(path: string) {
-  if (!path) return "";
-  const { data } = await supabase.storage.from("payment-proofs").createSignedUrl(path, 3600);
-  return data?.signedUrl ?? "";
+async function qrisUrl() {
+  return getQrisImageUrl();
 }
 
 function Bayar() {
@@ -49,7 +47,7 @@ function Bayar() {
   const { data: qris } = useQuery({
     queryKey: ["qris", settings?.["qris_image_url"]],
     enabled: !!settings,
-    queryFn: () => qrisUrl(settings?.["qris_image_url"] ?? ""),
+    queryFn: qrisUrl,
   });
   const enr = useQuery({
     queryKey: ["my-enrollment", slug],

@@ -15,6 +15,25 @@ const Input = z.object({
   origin: z.string().url(),
 });
 
+export const getQrisImageUrl = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: setting, error } = await context.supabase
+      .from("settings")
+      .select("value")
+      .eq("key", "qris_image_url")
+      .maybeSingle();
+    const path = setting?.value;
+    if (error || !path || !/^qris\/[^/]+$/.test(path)) return "";
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error: signingError } = await supabaseAdmin.storage
+      .from("payment-proofs")
+      .createSignedUrl(path, 3600);
+    if (signingError || !data?.signedUrl) return "";
+    return data.signedUrl;
+  });
+
 export const createIpaymuPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => Input.parse(d))
