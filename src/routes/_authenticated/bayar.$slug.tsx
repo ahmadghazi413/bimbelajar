@@ -95,9 +95,7 @@ function Bayar() {
     },
   });
 
-  if (!c) return <Page title="Memuat...">{null}</Page>;
-
-  const cx = c as typeof c & {
+  const cx = c as (NonNullable<typeof c> & {
     allowed_packages?: string[];
     available_sessions?: number[];
     available_months?: number[];
@@ -105,8 +103,8 @@ function Bayar() {
     price_promo?: number | null;
     price_per_session_normal?: number | null;
     price_per_session_promo?: number | null;
-  };
-  const allowed = cx.allowed_packages?.length ? cx.allowed_packages : ["monthly"];
+  }) | undefined;
+  const allowed = cx?.allowed_packages?.length ? cx.allowed_packages : ["monthly"];
   const bought = progress.data?.bought ?? 0;
   const remaining = Math.max((progress.data?.total ?? 0) - bought, 0);
   const sessionOptions = [
@@ -143,6 +141,8 @@ function Bayar() {
       return discountQuote(c.id, applied?.code ?? "", useReward, { type: effType, count: effType === "session" ? effSessions : effMonths });
     },
   });
+
+  if (!c) return <Page title="Memuat...">{null}</Page>;
 
   const discountAmount = quote.data?.discount ?? 0;
   const rewardAmount = useReward ? (quote.data?.reward_used ?? 0) : 0;
