@@ -75,6 +75,7 @@ export type Database = {
           level: number
           number: number
           scheduled_at: string
+          task_prompt: string
           title: string
         }
         ComputedFields: never
@@ -86,6 +87,7 @@ export type Database = {
           level?: number
           number: number
           scheduled_at?: string
+          task_prompt?: string
           title: string
         }
         Update: {
@@ -96,6 +98,7 @@ export type Database = {
           level?: number
           number?: number
           scheduled_at?: string
+          task_prompt?: string
           title?: string
         }
         Relationships: [
@@ -689,6 +692,39 @@ export type Database = {
           },
           {
             foreignKeyName: "session_submissions_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "class_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      session_text_answers: {
+        Row: {
+          answer_text: string
+          created_at: string
+          session_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer_text: string
+          created_at?: string
+          session_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          answer_text?: string
+          created_at?: string
+          session_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_text_answers_session_id_fkey"
             columns: ["session_id"]
             isOneToOne: false
             referencedRelation: "class_sessions"
