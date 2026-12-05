@@ -37,3 +37,9 @@
 - [x] Unggah foto transfer/QRIS dengan validasi dan pratinjau.
 - [x] Admin melihat, mengunduh, dan menghapus bukti tanpa menghapus pembayaran.
 - [x] Uji validasi foto, perlindungan pembayaran, dan alur unggah → unduh → hapus melalui akun masuk.
+
+# Tugas per sesi
+- [ ] Guru dapat menulis instruksi tugas saat menambah atau mengubah sesi.
+- [ ] Murid dapat mengirim jawaban teks dan/atau lampiran yang sudah didukung, termasuk rekaman suara.
+- [ ] Guru dapat membaca jawaban teks, membuka lampiran, lalu menyimpan nilai dan catatan.
+- [ ] Jawaban dibatasi pada murid yang berhak atas sesi dan guru kelas tersebut; uji validasi dan alur.

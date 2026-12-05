@@ -23,3 +23,4 @@
 - Signup metadata populates profile contact fields through the existing auth lifecycle trigger so unconfirmed accounts retain their registration details.
 - Profile photos stay in private storage under owner-scoped paths and are displayed through short-lived signed URLs to avoid public exposure.
 - Anonymous page-view events use a dedicated table with visitor-only insert access and admin-only reads; exclude private routes and identifying data to protect visitors.
+- Keep session task prompts on `class_sessions`; store typed student responses separately from file submissions and enforce ownership plus paid-session access through RLS, so text-only work remains possible without weakening private file access.
