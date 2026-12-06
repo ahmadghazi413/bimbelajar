@@ -28,6 +28,27 @@ export function validateSubmissionFile(file: Pick<File, "name" | "size">) {
   }
 }
 
+/** Batasi soal sesi sesuai batas yang diterapkan database; instruksi boleh kosong. */
+export function normalizeTaskPrompt(value: string): string {
+  const prompt = value.trim();
+  if (prompt.length > 5000) {
+    throw new Error("Instruksi tugas maksimal 5.000 karakter.");
+  }
+  return prompt;
+}
+
+/** Rapikan dan validasi jawaban teks sebelum dikirim ke database. */
+export function normalizeSessionAnswer(value: string): string {
+  const answer = value.trim();
+  if (answer.length === 0) {
+    throw new Error("Jawaban teks tidak boleh kosong.");
+  }
+  if (answer.length > 5000) {
+    throw new Error("Jawaban maksimal 5.000 karakter.");
+  }
+  return answer;
+}
+
 /** Ambil URL file privat (berlaku 1 jam). */
 export async function getPrivateFileUrl(bucket: string, path: string): Promise<string> {
   const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 3600);

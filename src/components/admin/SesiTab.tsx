@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AdminDelete } from "@/components/AdminDelete";
 import { classLevelName, classesInSubject } from "@/lib/class-management";
-import { FILE_MAX_BYTES, fileExt, openPrivateFile } from "@/lib/session-content";
+import { FILE_MAX_BYTES, fileExt, isAudioFile, isVideoFile, normalizeTaskPrompt, openPrivateFile, getPrivateFileUrl } from "@/lib/session-content";
 import { tanggal } from "@/lib/format";
 import { classHasTeacher } from "@/lib/schedule";
 import { sb, field, safeFileName, useClasses, useSubjects } from "./shared";
@@ -97,6 +97,7 @@ export function SesiTab({ allowedClassIds, teacherId, allowAll }: { allowedClass
         number: (last?.number ?? 0) + 1,
         title: "",
         description: "",
+        task_prompt: "",
         scheduled_at: "",
         schedule_date: "",
         schedule_time: "19:30",
@@ -143,6 +144,13 @@ export function SesiTab({ allowedClassIds, teacherId, allowAll }: { allowedClass
   async function save() {
     if (!edit?.title?.trim()) return toast.error("Judul sesi wajib diisi.");
 
+    let taskPrompt = "";
+    try {
+      taskPrompt = normalizeTaskPrompt(edit.task_prompt ?? "");
+    } catch (error) {
+      return toast.error(error instanceof Error ? error.message : "Instruksi tugas tidak valid.");
+    }
+
     const scheduledAt = edit.schedule_date
       ? `${edit.schedule_date}T${edit.schedule_time || "19:30"}:00`
       : (edit.scheduled_at || "");
@@ -153,6 +161,7 @@ export function SesiTab({ allowedClassIds, teacherId, allowAll }: { allowedClass
       number: Number(edit.number || 1),
       title: edit.title.trim(),
       description: edit.description ?? "",
+      task_prompt: taskPrompt,
       scheduled_at: scheduledAt,
       is_published: edit.is_published ?? true,
     };
@@ -239,6 +248,17 @@ export function SesiTab({ allowedClassIds, teacherId, allowAll }: { allowedClass
               </div>
               <div className="space-y-1"><Label>Judul</Label><Input value={edit.title} onChange={(e) => set("title", e.target.value)} /></div>
               <div className="space-y-1"><Label>Deskripsi</Label><Textarea value={edit.description ?? ""} onChange={(e) => set("description", e.target.value)} /></div>
+              <div className="space-y-1">
+                <Label>Soal / instruksi tugas</Label>
+                <Textarea
+                  rows={5}
+                  maxLength={5000}
+                  value={edit.task_prompt ?? ""}
+                  onChange={(e) => set("task_prompt", e.target.value)}
+                  placeholder="Tulis soal atau arahan yang perlu dikerjakan murid."
+                />
+                <p className="text-xs text-muted-foreground">{(edit.task_prompt ?? "").length} / 5.000 karakter</p>
+              </div>
 
               {/* Pemilih Jadwal dengan Kalender dan Jam */}
               <div className="space-y-1">
@@ -311,27 +331,81 @@ export function SesiTab({ allowedClassIds, teacherId, allowAll }: { allowedClass
   );
 }
 
+function SubmissionReview({ sub }: { sub: any }) {
+  const [mediaUrl, setMediaUrl] = useState<string | null>(null);
+  const audio = !!sub && isAudioFile(sub.file_name);
+  const video = !!sub && isVideoFile(sub.file_name);
+
+  useEffect(() => {
+    let active = true;
+    setMediaUrl(null);
+    if (!sub || (!audio && !video)) return;
+    void getPrivateFileUrl("assignments", sub.file_path)
+      .then((url) => {
+        if (active) setMediaUrl(url);
+      })
+      .catch(() => {
+        if (active) setMediaUrl(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [sub?.file_path, sub?.file_name, audio, video]);
+
+  if (!sub) return <p className="text-sm text-muted-foreground">Belum mengirim lampiran.</p>;
+
+  return (
+    <div className="space-y-2 rounded-md border p-3">
+      <p className="text-sm font-medium">Lampiran: {sub.file_name}</p>
+      <p className="text-xs text-muted-foreground">Dikirim {tanggal(sub.created_at)}</p>
+      {audio && mediaUrl ? (
+        <audio src={mediaUrl} controls className="h-9 w-full" />
+      ) : video && mediaUrl ? (
+        <video src={mediaUrl} controls playsInline className="max-h-64 w-full rounded-md bg-foreground" />
+      ) : (
+        <Button type="button" size="sm" variant="outline" onClick={() => openPrivateFile("assignments", sub.file_path).catch((error) => toast.error(error instanceof Error ? error.message : "File tidak dapat dibuka."))}>
+          Buka lampiran
+        </Button>
+      )}
+    </div>
+  );
+}
+
 function GradingDialog({ session, onClose }: { session: any; onClose: () => void }) {
   const qc = useQueryClient();
   const data = useQuery({
     queryKey: ["admin-grading", session.id],
     queryFn: async () => {
-      const [enr, subs, res] = await Promise.all([
+      const [enr, subs, answers, res] = await Promise.all([
         sb.from("enrollments").select("user_id").eq("class_id", session.class_id).eq("status", "paid"),
         sb.from("session_submissions").select("*").eq("session_id", session.id),
+        sb.from("session_text_answers").select("*").eq("session_id", session.id),
         sb.from("session_results").select("*").eq("session_id", session.id),
       ]);
+      const queryError = [enr.error, subs.error, answers.error, res.error].find(Boolean);
+      if (queryError) throw queryError;
       const ids = [...new Set((enr.data ?? []).map((e: any) => e.user_id))] as string[];
       const prof = ids.length ? await sb.from("profiles").select("id, full_name").in("id", ids) : { data: [] };
-      return { ids, subs: (subs.data ?? []) as any[], res: (res.data ?? []) as any[], names: (prof.data ?? []) as any[] };
+      if ("error" in prof && prof.error) throw prof.error;
+      return { ids, subs: (subs.data ?? []) as any[], answers: (answers.data ?? []) as any[], res: (res.data ?? []) as any[], names: (prof.data ?? []) as any[] };
     },
   });
   const [draft, setDraft] = useState<Record<string, { grade: string; feedback: string }>>({});
-  const merged = useMemo(() => (data.data?.ids ?? []).map((uid) => {
-    const r = data.data!.res.find((x) => x.user_id === uid);
-    const d = draft[uid] ?? { grade: r?.grade != null ? String(r.grade) : "", feedback: r?.feedback ?? "" };
-    return { uid, name: data.data!.names.find((p) => p.id === uid)?.full_name || "Murid", sub: data.data!.subs.find((x) => x.user_id === uid), d };
-  }), [data.data, draft]);
+  const merged = useMemo(() => {
+    const result = data.data;
+    if (!result) return [];
+    return result.ids.map((uid) => {
+      const r = result.res.find((x) => x.user_id === uid);
+      const d = draft[uid] ?? { grade: r?.grade != null ? String(r.grade) : "", feedback: r?.feedback ?? "" };
+      return {
+        uid,
+        name: result.names.find((p) => p.id === uid)?.full_name || "Murid",
+        sub: result.subs.find((x) => x.user_id === uid),
+        answer: result.answers.find((x) => x.user_id === uid),
+        d,
+      };
+    });
+  }, [data.data, draft]);
 
   async function saveOne(uid: string, d: { grade: string; feedback: string }) {
     const grade = d.grade.trim() === "" ? null : Number(d.grade);
@@ -348,12 +422,17 @@ function GradingDialog({ session, onClose }: { session: any; onClose: () => void
       <DialogContent className="max-h-[90dvh] max-w-xl overflow-y-auto">
         <DialogHeader><DialogTitle>Nilai · Sesi {session.number}: {session.title}</DialogTitle></DialogHeader>
         {data.isPending && <p>Memuat...</p>}
+        {data.isError && <p role="alert" className="text-sm text-destructive">Jawaban murid gagal dimuat: {data.error instanceof Error ? data.error.message : "silakan coba lagi."}</p>}
         {merged.length === 0 && !data.isPending && <p className="text-muted-foreground">Belum ada murid lunas di kelas ini.</p>}
         <div className="space-y-4">
-          {merged.map(({ uid, name, sub, d }) => (
+          {merged.map(({ uid, name, sub, answer, d }) => (
             <div key={uid} className="space-y-2 rounded-xl border p-3">
               <p className="font-semibold">{name}</p>
-              <p className="text-sm">{sub ? <>Tugas: {sub.file_name} · {tanggal(sub.created_at)} <button type="button" className="text-primary underline" onClick={() => openPrivateFile("assignments", sub.file_path).catch((e) => toast.error(e.message))}>lihat</button></> : <span className="text-muted-foreground">Belum mengirim tugas.</span>}</p>
+              <div className="space-y-2 rounded-md bg-secondary/50 p-3">
+                <p className="text-sm font-semibold">Jawaban teks</p>
+                {answer ? <p className="whitespace-pre-wrap break-words text-sm">{answer.answer_text}</p> : <p className="text-sm text-muted-foreground">Belum mengirim jawaban teks.</p>}
+              </div>
+              <SubmissionReview sub={sub} />
               <div className="grid gap-2 sm:grid-cols-[110px_1fr]">
                 <Input type="number" min={0} max={100} placeholder="Nilai" value={d.grade} onChange={(e) => setDraft({ ...draft, [uid]: { ...d, grade: e.target.value } })} />
                 <Input placeholder="Catatan untuk murid" value={d.feedback} onChange={(e) => setDraft({ ...draft, [uid]: { ...d, feedback: e.target.value } })} />
