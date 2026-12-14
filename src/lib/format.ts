@@ -7,9 +7,21 @@ export function tanggal(iso: string | null | undefined) {
   return new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 }
 
-/** Ubah link YouTube / Vimeo / Google Drive / Dailymotion menjadi URL embed untuk iframe. */
+/** Ubah link PadatIlmu Streaming / YouTube / Vimeo / Google Drive / Dailymotion menjadi URL embed untuk iframe. */
 export function toEmbedUrl(url: string): string | null {
   const u = url.trim();
+  if (!u) return null;
+
+  // 1. Platform Streaming PadatIlmu (StreamGuard)
+  if (u.includes("streamingpadatilmu.ai.studio")) {
+    const mStream = u.match(/streamingpadatilmu\.ai\.studio\/(?:watch\/|embed\/)?([a-zA-Z0-9_-]+)(\?.*)?/);
+    if (mStream && mStream[1]) {
+      return `https://streamingpadatilmu.ai.studio/embed/${mStream[1]}${mStream[2] ?? ""}`;
+    }
+    return u;
+  }
+
+  // 2. Platform video lainnya
   let m = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/);
   if (m) return `https://www.youtube.com/embed/${m[1]}`;
   m = u.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+))?/);
@@ -20,6 +32,7 @@ export function toEmbedUrl(url: string): string | null {
   if (m) return `https://www.dailymotion.com/embed/video/${m[1]}`;
   return null;
 }
+
 
 export const STATUS_LABEL: Record<string, string> = {
   pending: "Menunggu konfirmasi",
